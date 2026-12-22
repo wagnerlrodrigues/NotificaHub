@@ -159,16 +159,20 @@ fun NotificationHubScreen(viewModel: NotificationViewModel = viewModel()) {
                 },
                 onSimulate = { viewModel.simulate() }
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
             SdValueSyncCard(viewModel)
-            Spacer(Modifier.height(12.dp))
-            TabRow(selectedTabIndex = tab) {
+            Spacer(Modifier.height(16.dp))
+            TabRow(
+                selectedTabIndex = tab,
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
+            ) {
                 Tab(selected = tab == 0, onClick = { tab = 0 },
                     text = { Text("Pendentes (${pending.size})") })
                 Tab(selected = tab == 1, onClick = { tab = 1 },
                     text = { Text("Revisadas (${processed.size})") })
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
             val list = if (tab == 0) pending else processed
             if (list.isEmpty()) {
                 Column(
@@ -284,7 +288,13 @@ private fun CapturedCard(
 ) {
     val currency = remember { NumberFormat.getCurrencyInstance(Locale("pt", "BR")) }
     val dateFormat = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("pt", "BR")) }
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        )
+    ) {
         Column(Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -361,7 +371,10 @@ private fun SdValueSyncCard(viewModel: NotificationViewModel) {
     var autoSend by remember { mutableStateOf(config.autoSend) }
     val message by viewModel.syncMessage.collectAsState()
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
         Column(Modifier.padding(16.dp)) {
             Text(
                 "Comunicação com o SD.Value",
