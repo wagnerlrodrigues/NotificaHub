@@ -193,6 +193,9 @@ object BankNotificationParser {
             val amount = extractAmount(combined, norm)
             // Sem valor e sem cara de transação: promoção/aviso, ignora.
             if (amount == null && type == null) return null
+            // Oferta de produto (ex.: "peça seu empréstimo pré-aprovado") não é
+            // movimentação, mesmo contendo "aprovado" dentro de "pré-aprovado".
+            if (isPromotionalOffer(norm)) return null
 
             val isExpense = detectIsExpense(norm, type)
             val paymentMethod = detectPaymentMethod(norm, type)
@@ -288,6 +291,30 @@ object BankNotificationParser {
 
     private fun containsAny(norm: String, vararg words: String): Boolean =
         words.any { norm.contains(it) }
+
+    /**
+     * Oferta promocional de produto financeiro, sem movimentação concluída.
+     * Ex.: "Oportunidade única! Peça seu empréstimo pré-aprovado..." (Mercado
+     * Pago, 22/12/2026) — não pode virar "Empréstimo recebido".
+     * Se o texto afirma que o dinheiro caiu/foi creditado, é transação real.
+     */
+    private fun isPromotionalOffer(norm: String): Boolean {
+        val completedMovement = containsAny(
+            norm, "creditado", "depositado", "caiu", "foi aprovado",
+            "foi liberado", "recebido", "entrou na sua conta",
+            "ja esta na sua conta", "disponivel na sua conta"
+        )
+        if (completedMovement) return false
+        if (containsAny(norm, "pre-aprovado", "pre aprovado", "preaprovado",
+                "pre-aprovada", "pre aprovada", "preaprovada")) return true
+        val imperative = containsAny(
+            norm, "peca", "solicite", "simule", "contrate", "aproveite"
+        )
+        val product = containsAny(
+            norm, "emprestimo", "limite", "cartao", "credito", "financiamento"
+        )
+        return imperative && product
+    }
 
     private fun detectIsExpense(norm: String, type: String?): Boolean {
         if (type != null) {

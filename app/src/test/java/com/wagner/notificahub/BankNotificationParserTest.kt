@@ -184,6 +184,27 @@ class BankNotificationParserTest {
     }
 
     @Test
+    fun ofertaEmprestimoPreAprovadoIgnorada() {
+        // Texto real do Mercado Pago em 22/12/2026: virou "Empréstimo recebido".
+        assertNull(parse("com.mercadopago.wallet", "Oportunidade única só para você! 💸",
+            "Peça seu empréstimo pré-aprovado e conquiste tudo o que quiser. 😉"))
+        assertNull(parse("com.nu.production", "Limite pré-aprovado",
+            "Você tem um limite pré-aprovado de R$ 2.000,00. Solicite já!"))
+        assertNull(parse("com.picpay", "Cartão para você",
+            "Peça já seu cartão de crédito e aproveite os benefícios."))
+    }
+
+    @Test
+    fun emprestimoRealCreditadoCapturado() {
+        val p = parse("com.mercadopago.wallet", "Empréstimo aprovado",
+            "Seu empréstimo de R$ 1.500,00 foi aprovado e creditado na sua conta.")!!
+        assertEquals("Mercado Pago", p.bankName)
+        assertEquals(1500.00, p.amount, 0.001)
+        assertEquals("Empréstimo recebido", p.transactionType)
+        assertFalse(p.isExpense)
+    }
+
+    @Test
     fun appFinanceiroConhecido() {
         assertTrue(BankNotificationParser.isFinancialApp("com.picpay", "PicPay", "Compra aprovada"))
     }
