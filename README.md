@@ -96,3 +96,27 @@ Pacote: `com.wagner.notificahub` · minSdk 24 · targetSdk 34 · Kotlin + Compos
   `description`, `occurred_at`, `status='pending'`. Nada entra direto nas
   contas: o SD.Value importa para **Para Confirmar** e você confirma lá.
 - URL e anon key ficam só no aparelho (SharedPreferences), nada no código.
+
+
+## Parser v1.2 — identificação completa
+
+O `BankNotificationParser` foi reescrito para não gerar captura genérica:
+
+- **Banco**: mapa de pacotes ampliado (~60 apps, incl. RecargaPay, 99Pay,
+  Banrisul, Agibank, Safra, Digio, carteiras) + assinatura no texto quando o
+  pacote é desconhecido.
+- **Valor**: escolhe o valor da transação e ignora saldo/limite que vem
+  junto; aceita R$/BRL, milhar, valor sem centavos e parcelado.
+- **Tipo de transação**: Pix enviado/recebido/agendado, compra crédito/débito,
+  boleto pago/recebido, fatura fechada/paga, TED/DOC, saque, depósito,
+  salário, estorno, cashback, rendimento, aplicação/resgate, empréstimo,
+  parcela, tarifa, recarga, assinatura, cobrança/débito automático etc.
+- **Tipo de conta**: corrente, poupança, salário, carteira digital, cartão
+  de crédito/débito; final do cartão e parcelas (3x de R$ ...) quando houver.
+- **Contraparte**: estabelecimento, remetente/destinatário, favorecido,
+  beneficiário; categoria inferida; confiança 0–1 da identificação.
+- Promoção sem movimentação continua ignorada; transacional sem valor é
+  capturada para revisão. 18 testes unitários cobrem os cenários.
+- No envio ao SD.Value, tipo/conta/categoria/método/parcelas/banco vão no
+  texto bruto e o SD.Value usa isso para preencher categoria, método de
+  pagamento e descrição no Para Confirmar.

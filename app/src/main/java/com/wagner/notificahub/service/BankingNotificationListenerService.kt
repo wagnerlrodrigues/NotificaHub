@@ -164,7 +164,11 @@ class BankingNotificationListenerService : NotificationListenerService() {
                             isProcessed = false,
                             isExpense = parsed.isExpense,
                             aiParsed = false,
-                            aiSummary = null
+                            aiSummary = null,
+                            transactionType = parsed.transactionType,
+                            accountType = parsed.accountType,
+                            confidence = parsed.confidence,
+                            installments = parsed.installments
                         )
                     } else {
                         CapturedNotification(
@@ -175,7 +179,7 @@ class BankingNotificationListenerService : NotificationListenerService() {
                             parsedAmount = 0.0,
                             parsedMerchant = bankName,
                             parsedCategory = "Outros Gastos",
-                            parsedPaymentMethod = "Cartão / PIX",
+                            parsedPaymentMethod = "Débito/Dinheiro",
                             cardLastDigits = null,
                             timestamp = sbn.postTime.takeIf { it > 0 } ?: System.currentTimeMillis(),
                             isProcessed = false,

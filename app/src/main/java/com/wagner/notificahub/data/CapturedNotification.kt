@@ -28,5 +28,13 @@ data class CapturedNotification(
     /** Já enviada ao SD.Value (Supabase sd_value_pending_inbox). */
     val sentToSdValue: Boolean = false,
     /** Último erro de envio, para mostrar na tela e tentar de novo. */
-    val syncError: String? = null
+    val syncError: String? = null,
+    /** Pix enviado, Compra no crédito, Boleto pago, Salário... */
+    val transactionType: String = "Transação",
+    /** Conta corrente, Poupança, Cartão de crédito, Carteira digital... */
+    val accountType: String = "",
+    /** 0..1: quanto da notificação foi identificado. */
+    val confidence: Float = 0f,
+    /** Ex.: "3x de R$ 50,00". */
+    val installments: String? = null
 )

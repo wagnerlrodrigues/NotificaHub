@@ -34,9 +34,13 @@ object SdValueSyncClient {
         }
         val rawText = listOf(
             item.rawTitle, item.rawText,
+            "Tipo: ${item.transactionType}",
+            if (item.accountType.isNotBlank()) "Conta: ${item.accountType}" else "",
             "Categoria: ${item.parsedCategory}",
             "Método: ${item.parsedPaymentMethod}" +
-                (item.cardLastDigits?.let { " final $it" } ?: "")
+                (item.cardLastDigits?.let { " final $it" } ?: ""),
+            item.installments?.let { "Parcelas: $it" } ?: "",
+            "Banco: ${item.bankName}"
         ).filter { it.isNotBlank() }.joinToString("\n")
         val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
             timeZone = TimeZone.getTimeZone("UTC")

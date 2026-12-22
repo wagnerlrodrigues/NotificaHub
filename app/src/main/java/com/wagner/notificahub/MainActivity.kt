@@ -319,10 +319,13 @@ private fun CapturedCard(
             }
             Text(
                 listOfNotNull(
+                    item.transactionType,
                     item.bankName,
+                    item.accountType.ifBlank { null },
                     item.parsedCategory,
                     item.parsedPaymentMethod,
                     item.cardLastDigits?.let { "final $it" },
+                    item.installments,
                     dateFormat.format(Date(item.timestamp))
                 ).joinToString(" • "),
                 style = MaterialTheme.typography.bodySmall,
