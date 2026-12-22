@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -63,6 +64,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wagner.notificahub.data.CapturedNotification
 import com.wagner.notificahub.service.BankingNotificationListenerService
+import com.wagner.notificahub.ui.ChangelogScreen
 import com.wagner.notificahub.ui.NotificaHubTheme
 import com.wagner.notificahub.ui.NotificationViewModel
 import java.text.NumberFormat
@@ -76,7 +78,12 @@ class MainActivity : ComponentActivity() {
         BankingNotificationListenerService.ensureListenerConnected(this)
         setContent {
             NotificaHubTheme {
-                NotificationHubScreen()
+                var showChangelog by remember { mutableStateOf(false) }
+                if (showChangelog) {
+                    ChangelogScreen(onBack = { showChangelog = false })
+                } else {
+                    NotificationHubScreen(onOpenChangelog = { showChangelog = true })
+                }
             }
         }
     }
@@ -89,7 +96,10 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NotificationHubScreen(viewModel: NotificationViewModel = viewModel()) {
+fun NotificationHubScreen(
+    viewModel: NotificationViewModel = viewModel(),
+    onOpenChangelog: () -> Unit
+) {
     val context = LocalContext.current
     val pending by viewModel.pending.collectAsState()
     val processed by viewModel.processed.collectAsState()
@@ -129,6 +139,9 @@ fun NotificationHubScreen(viewModel: NotificationViewModel = viewModel()) {
             TopAppBar(
                 title = { Text("NotificaHub") },
                 actions = {
+                    IconButton(onClick = onOpenChangelog) {
+                        Icon(Icons.Default.Info, contentDescription = "Novidades e Correções")
+                    }
                     IconButton(onClick = { viewModel.simulate() }) {
                         Icon(Icons.Default.Notifications, contentDescription = "Simular notificação")
                     }

@@ -347,8 +347,9 @@ object BankNotificationParser {
     private fun extractAmount(original: String, norm: String): Double? {
         val candidates = mutableListOf<AmountCandidate>()
         // R$ 1.250,00 | R$45,90 | BRL 45.90 | 45,90 reais | valor de 45,90
+        // Primeiro tenta achar formatos explícitos com ou sem centavos (R$ 1.500,00 | R$ 1500 | 1500,00 reais)
         val money = Pattern.compile(
-            "(?:r\\$|brl)\\s*([0-9]{1,3}(?:\\.[0-9]{3})*(?:,[0-9]{2})|[0-9]+(?:[.,][0-9]{2}))" +
+            "(?:r\\$|brl)\\s*([0-9]{1,3}(?:\\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:[.,][0-9]{2})?)" +
                 "|([0-9]{1,3}(?:\\.[0-9]{3})*,[0-9]{2}|[0-9]+,[0-9]{2})\\s*(?:reais|real)?",
             Pattern.CASE_INSENSITIVE
         )
