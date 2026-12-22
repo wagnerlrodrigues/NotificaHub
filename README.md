@@ -34,7 +34,10 @@ finanças — é outro recorte.
    *Acesso a notificações*. Sem isso o Android não entrega as notificações.
 5. Aceite a permissão de notificações (para o alerta "compra detectada").
 
-Build por linha de comando (com JDK 17 e Android SDK):
+Build por linha de comando (com JDK 17 e Android SDK). Obs.: o
+`gradle-wrapper.jar` não vai pelo envio automático ao GitHub; ele está no
+zip do projeto. Se o `./gradlew` reclamar ao clonar, rode `gradle wrapper`
+uma vez ou abra no Android Studio, que ele regenera o wrapper.
 
 ```bash
 ./gradlew assembleDebug
