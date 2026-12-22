@@ -24,5 +24,9 @@ data class CapturedNotification(
     val aiParsed: Boolean = false,
     val aiSummary: String? = null,
     val timestamp: Long = System.currentTimeMillis(),
-    val isProcessed: Boolean = false
+    val isProcessed: Boolean = false,
+    /** Já enviada ao SD.Value (Supabase sd_value_pending_inbox). */
+    val sentToSdValue: Boolean = false,
+    /** Último erro de envio, para mostrar na tela e tentar de novo. */
+    val syncError: String? = null
 )

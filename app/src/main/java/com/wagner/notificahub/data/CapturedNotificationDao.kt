@@ -38,6 +38,15 @@ interface CapturedNotificationDao {
     @Query("UPDATE captured_notifications SET isProcessed = 0 WHERE id = :id")
     suspend fun markAsPending(id: Long)
 
+    @Query("SELECT * FROM captured_notifications WHERE sentToSdValue = 0 ORDER BY timestamp ASC")
+    suspend fun getUnsent(): List<CapturedNotification>
+
+    @Query("UPDATE captured_notifications SET sentToSdValue = 1, syncError = NULL WHERE id = :id")
+    suspend fun markSent(id: Long)
+
+    @Query("UPDATE captured_notifications SET syncError = :error WHERE id = :id")
+    suspend fun markSyncError(id: Long, error: String)
+
     @Query("DELETE FROM captured_notifications")
     suspend fun clearAll()
 }

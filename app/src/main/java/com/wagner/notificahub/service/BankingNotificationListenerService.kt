@@ -385,7 +385,7 @@ class BankingNotificationListenerService : NotificationListenerService() {
                         aiParsed = false,
                         aiSummary = null
                     )
-                    app.repository.insert(captured)
+                    app.repository.insert(captured, sendToSdValue = false)
                     showDetectedPurchaseAlert(context, bankName, merchant, amount)
                 } catch (e: Throwable) {
                     Log.e(TAG, "Error simulating bank notification", e)

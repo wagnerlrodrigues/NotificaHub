@@ -33,6 +33,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -53,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -157,6 +160,8 @@ fun NotificationHubScreen(viewModel: NotificationViewModel = viewModel()) {
                 onSimulate = { viewModel.simulate() }
             )
             Spacer(Modifier.height(12.dp))
+            SdValueSyncCard(viewModel)
+            Spacer(Modifier.height(12.dp))
             TabRow(selectedTabIndex = tab) {
                 Tab(selected = tab == 0, onClick = { tab = 0 },
                     text = { Text("Pendentes (${pending.size})") })
@@ -192,7 +197,8 @@ fun NotificationHubScreen(viewModel: NotificationViewModel = viewModel()) {
                                 if (item.isProcessed) viewModel.markAsPending(item.id)
                                 else viewModel.markAsProcessed(item.id)
                             },
-                            onDelete = { viewModel.delete(item.id) }
+                            onDelete = { viewModel.delete(item.id) },
+                            onSend = { viewModel.sendOne(item) }
                         )
                     }
                 }
@@ -273,7 +279,8 @@ private fun StatusCard(
 private fun CapturedCard(
     item: CapturedNotification,
     onToggleProcessed: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onSend: () -> Unit
 ) {
     val currency = remember { NumberFormat.getCurrencyInstance(Locale("pt", "BR")) }
     val dateFormat = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("pt", "BR")) }
@@ -319,13 +326,95 @@ private fun CapturedCard(
                     style = MaterialTheme.typography.bodySmall
                 )
             }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                when {
+                    item.sentToSdValue -> "✓ No SD.Value (Para Confirmar)"
+                    item.syncError != null -> "⚠ Não enviada: ${item.syncError}"
+                    else -> "Ainda não enviada ao SD.Value"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (item.sentToSdValue) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.error
+            )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!item.sentToSdValue) {
+                    Button(onClick = onSend) { Text("Enviar ao SD.Value") }
+                }
                 Button(onClick = onToggleProcessed) {
                     Icon(Icons.Default.Check, contentDescription = null)
                     Text(if (item.isProcessed) "  Voltar p/ pendentes" else "  Marcar revisada")
                 }
                 OutlinedButton(onClick = onDelete) { Text("Excluir") }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun SdValueSyncCard(viewModel: NotificationViewModel) {
+    val config = viewModel.syncConfig
+    var url by remember { mutableStateOf(config.supabaseUrl) }
+    var anonKey by remember { mutableStateOf(config.supabaseAnonKey) }
+    var autoSend by remember { mutableStateOf(config.autoSend) }
+    val message by viewModel.syncMessage.collectAsState()
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                "Comunicação com o SD.Value",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "Cada captura vai como sugestão pendente para a tabela " +
+                    "sd_value_pending_inbox do seu Supabase e aparece no " +
+                    "\"Para Confirmar\" do SD.Value. Use a mesma URL e anon key " +
+                    "da aba Cloud do SD.Value.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = url,
+                onValueChange = { url = it },
+                label = { Text("URL do Supabase") },
+                placeholder = { Text("https://xxxx.supabase.co") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = anonKey,
+                onValueChange = { anonKey = it },
+                label = { Text("Anon key") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Enviar automaticamente", style = MaterialTheme.typography.bodyMedium)
+                Switch(checked = autoSend, onCheckedChange = { autoSend = it })
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { viewModel.saveSyncConfig(url, anonKey, autoSend) }) {
+                    Text("Salvar e testar")
+                }
+                OutlinedButton(onClick = { viewModel.sendUnsent() }) {
+                    Text("Enviar pendentes")
+                }
+            }
+            if (message != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(message!!, style = MaterialTheme.typography.bodySmall)
             }
         }
     }

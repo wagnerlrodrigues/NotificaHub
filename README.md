@@ -3,8 +3,10 @@
 App Android **só com o sistema de notificação** extraído do
 [Financas_app](https://github.com/wagnerlrodrigues/Financas_app): ele escuta as
 notificações de bancos/carteiras, interpreta valor/estabelecimento/categoria e
-guarda tudo numa caixa de revisão (pendentes → revisadas). Sem telas de
-finanças, sem Firebase, sem login, sem nuvem — tudo local no aparelho.
+guarda tudo numa caixa de revisão (pendentes → revisadas) e **envia cada
+captura ao SD.Value** como sugestão pendente, pelo Supabase
+(`sd_value_pending_inbox`, o mesmo canal do SD.Value Capture). Sem telas de
+finanças, sem Firebase, sem login.
 
 ## O que foi extraído (e de onde)
 
@@ -19,7 +21,7 @@ finanças, sem Firebase, sem login, sem nuvem — tudo local no aparelho.
 
 **Ficou de fora de propósito:** transações/contas/cartões/metas, lembretes de
 vencimento (`PaymentAlarmScheduler`, `NotificationHelper`, receiver de
-"marcar como pago"), Firebase/Auth/Firestore, Gemini, backup e sincronização.
+"marcar como pago"), Firebase/Auth/Firestore, Gemini e backup.
 Se um dia quiser os lembretes de conta, eles dependem das entidades de
 finanças — é outro recorte.
 
@@ -33,6 +35,9 @@ finanças — é outro recorte.
 4. No app, toque em **Conceder acesso** e ative o **NotificaHub** em
    *Acesso a notificações*. Sem isso o Android não entrega as notificações.
 5. Aceite a permissão de notificações (para o alerta "compra detectada").
+6. No cartão **Comunicação com o SD.Value**, cole a mesma URL e anon key da
+   aba Cloud do SD.Value e toque em **Salvar e testar**. A tabela
+   `sd_value_pending_inbox` precisa existir (SQL na aba Cloud do SD.Value).
 
 Build por linha de comando (com JDK 17 e Android SDK). Obs.: o
 `gradle-wrapper.jar` não vai pelo envio automático ao GitHub; ele está no
@@ -54,6 +59,8 @@ Notificação do banco
   → BankNotificationParser (banco, valor, estabelecimento, categoria, método, final)
   → Room (captured_notifications, isProcessed = 0)
   → alerta "💳 Compra detectada" + Hub (pendentes → revisadas)
+  → Supabase sd_value_pending_inbox (status=pending)
+  → SD.Value web importa para a caixa "Para Confirmar" 
 ```
 
 Notificação de banco sem valor interpretável (ex.: "Compra detectada no
@@ -68,8 +75,24 @@ app/src/main/java/com/wagner/notificahub/
 ├── NotificaHubApplication.kt
 ├── data/                            # entidade, DAO, banco, repositório
 ├── notification/BankNotificationParser.kt
+├── sync/                            # SupabaseConfig + SdValueSyncClient (SD.Value)
 ├── service/BankingNotificationListenerService.kt
 └── ui/                              # tema + ViewModel
 ```
 
 Pacote: `com.wagner.notificahub` · minSdk 24 · targetSdk 34 · Kotlin + Compose + Room.
+
+
+## Comunicação com o SD.Value
+
+- Envio automático (ligado por padrão) a cada captura nova; dá para desligar
+  no cartão de configuração e enviar manualmente por item ou em lote
+  (**Enviar pendentes**). Ao abrir o app, ele tenta reenviar o que ficou.
+- Cada item mostra se já está no SD.Value ou o erro do último envio.
+- A captura de **Simular** é só local, para não poluir o Para Confirmar.
+- Payload igual ao do SD.Value Capture: `device_id`, `source_app`, `title`,
+  `body`, `raw_text` (com categoria/método/final do cartão), `amount`
+  (nulo quando o valor não foi interpretado), `kind` income/expense,
+  `description`, `occurred_at`, `status='pending'`. Nada entra direto nas
+  contas: o SD.Value importa para **Para Confirmar** e você confirma lá.
+- URL e anon key ficam só no aparelho (SharedPreferences), nada no código.
