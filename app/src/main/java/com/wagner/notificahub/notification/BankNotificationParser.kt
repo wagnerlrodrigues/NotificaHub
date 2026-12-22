@@ -347,9 +347,8 @@ object BankNotificationParser {
     private fun extractAmount(original: String, norm: String): Double? {
         val candidates = mutableListOf<AmountCandidate>()
         // R$ 1.250,00 | R$45,90 | BRL 45.90 | 45,90 reais | valor de 45,90
-        // Primeiro tenta achar formatos explícitos com ou sem centavos (R$ 1.500,00 | R$ 1500 | 1500,00 reais)
         val money = Pattern.compile(
-            "(?:r\\$|brl)\\s*([0-9]{1,3}(?:\\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:[.,][0-9]{2})?)" +
+            "(?:r\\$|brl)\\s*([0-9]{1,3}(?:\\.[0-9]{3})*(?:,[0-9]{2})|[0-9]+(?:[.,][0-9]{2}))" +
                 "|([0-9]{1,3}(?:\\.[0-9]{3})*,[0-9]{2}|[0-9]+,[0-9]{2})\\s*(?:reais|real)?",
             Pattern.CASE_INSENSITIVE
         )
@@ -436,8 +435,8 @@ object BankNotificationParser {
         val full = "$title. $text"
         val patterns = listOf(
             // compra aprovada no iFood / compra de R$ x em Loja
-            "aprovad[ao]\\s+(?:no|na|em|n[oa])\\s+(.+?)(?:\\s+no valor|\\s+de r\\$|\\.|,|\\s+as \\d|\\s+com o cartao|\\s+no cartao|$)",
-            "compra\\s+(?:de\\s+r\\$\\s*[0-9.,]+\\s+)?(?:aprovada\\s+)?(?:no|na|em)\\s+(.+?)(?:\\s+no valor|\\s+de r\\$|\\.|,|\\s+as \\d|\\s+com o cartao|\\s+no cartao|$)",
+            "aprovad[ao]\\s+(?:no|na|em|n[oa])\\s+(.+?)(?:\\s+no valor|\\s+de r\\$|\\.|,|\\s+as \\d|\\s+com o cartao|\\s+no cartao|\\s+para o cartao|\\s+no seu cartao|$)",
+            "compra\\s+(?:de\\s+r\\$\\s*[0-9.,]+\\s+)?(?:aprovada\\s+)?(?:no|na|em)\\s+(.+?)(?:\\s+no valor|\\s+de r\\$|\\.|,|\\s+as \\d|\\s+com o cartao|\\s+no cartao|\\s+para o cartao|\\s+no seu cartao|$)",
             "voce comprou\\s+(?:no|na|em)\\s+(.+?)(?:\\.|,|$)",
             "estabelecimento[:\\s]+(.+?)(?:\\.|,|$)",
             "loja[:\\s]+(.+?)(?:\\.|,|$)",

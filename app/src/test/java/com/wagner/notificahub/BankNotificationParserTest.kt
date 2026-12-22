@@ -172,6 +172,18 @@ class BankNotificationParserTest {
     }
 
     @Test
+    fun compraRealNubankRocha() {
+        val p = parse("com.nu.production", "Compra no crédito aprovada",
+            "Compra de R$ 3,60 APROVADA em ROCHA CONTRUCAO para o cartão com final 7377.")!!
+        assertEquals("Nubank", p.bankName)
+        assertEquals(3.60, p.amount, 0.001)
+        assertEquals("Compra no crédito", p.transactionType)
+        assertEquals("7377", p.cardLastDigits)
+        assertTrue(p.merchant.contains("Rocha"))
+        assertFalse(p.merchant.contains("Cartao"))
+    }
+
+    @Test
     fun appFinanceiroConhecido() {
         assertTrue(BankNotificationParser.isFinancialApp("com.picpay", "PicPay", "Compra aprovada"))
     }
